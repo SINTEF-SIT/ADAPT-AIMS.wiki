@@ -1,0 +1,167 @@
+# Welcome to the ADAPT-AIMS wiki!
+
+## About ADAPT
+ADAPT is a research project conducted by SINTEF and NTNU, and its aim is to investigate how ICT can be used to help senior citizens who are in risk of falling. Read more [here](https://www.sintef.no/en/projects/adapt/).
+
+## About AIMS
+The AIMS system is a web-based system that uses data collected from a wearable movement sensor (accelerometer, gyroscope and compass), which can say something about the user's risk of falling. The user wears the sensor for a certain period of time, and the sensor data is then collected (this might be done automatically in a future version of the system) and values based on the sensor data are entered into the system. An overview of the system is shown in the image below.
+
+![AIMS overview](http://vavit.no/adapt-staging/wiki/overview.png)
+
+## Indexes
+The sensor data is used to produce three different indexes, that can tell us something about the physical status of the user.
+
+### Mobility index
+The mobility index (MI) is a representation of the _quality_ of the user's movements. This will hopefully be a good indicator of the user's risk of falling (this is mainly what the researchers at NTNU aims to find out). The rate at which the MI changes can vary greatly from user to user: some might see changes after weeks or even days, while others might not see changes after several months.
+
+### Balance index
+The balance index (BI) shows the current balance of the user. This indicator is similar to the mobility index, but this value may be udated more frequently.
+
+### Activity index
+The activity index (AI) indicates how physically active the user has been (e.g. how many steps the user has taken). This can be used to motivate the user to be more physically active. This index is fairly easy to understand, and the user can see immediate results from after being physically active. However, there is not always a correlation between the amount of physical activity and the user's balance (i.e. risk of falling), so it is important not to focus solely on this index.
+
+## User interfaces
+The system presents two different user interfaces, based on whether the user is an expert user or a senior user. Both views are built as a webapp using jQuery Mobile, and will thus work on both mobile devices and computers.
+
+### Senior view
+
+![Senior user view](http://vavit.no/adapt-staging/wiki/seniorview.png)
+
+Senior users are presented with a single page, containing charts and an image to represent the current mobility index (see image above).
+
+* On the top of the page, a **gauge chart** represents the user's mobility index. This chart updates whenever the MI value changes in the database.
+* The middle chart presents the changes to the balance index the last month.
+* The bottom chart presents the changes to the activity index the last month.
+* The green box near the bottom of the page presents feedback messages created by expert users for this particular senior user. In future updates, these feedback messages might be generalized and picked automatically based on sensor data. There are two kinds of feedback messages: activity and balance feedback, which are presented separately.
+* The footer at the bottom of the page presents the name of the logged in user, the time since the last change in the data cencerning this user, and a button that takes the user to the settings view.
+
+The page is built so that all the elements should fit to the screen, to prevent the need for scrolling. The user should not need to interact with the system at all after logging in, except for opening the settings view.
+
+The Settings page currently only holds a back button and a log out button, but more will likely be added here in the future.
+
+### Expert view
+
+#### Main page
+
+![Expert main view](http://vavit.no/adapt-staging/wiki/expert-main.png)
+
+When an expert user logges in, the first page presents an overview of all senior users assigned to this expert user, including their age and mobility index. There is also a search field to quickly find a  specific user, and a button to create a new senior user.
+
+#### User detail page
+
+
+![Expert user detail view](http://vavit.no/adapt-staging/wiki/expert-userdetail.png)
+
+The user detail view presents a table with all the information registered about the senior user, a set of buttons, and charts presenting the mobility, balance and activity indexes over time.
+
+The buttons lead to the following pages:
+
+* **Register new mobility index**: A form for entering the date and value of a new mobility index.
+* **Register new balance index**: A file upload form for uploading a CSV file with balance indexes. Can also hit a button to be taken to another form for entering each value manually.
+* **Register new activity index**: Same as the page described above, but for activity indexes.
+* **Create/edit feedback**: A page that presents the current and past feedback messages (if any) for the two categories _activity_ and _balance_ feedback, and a text field for each of the categories to entering a new feedback message.
+* **Edit user data**: A form with fields for each of the editable attributes for the senior user.
+* **Delete user**: Opens a dialog, asking the user to confirm the action. A senior user and the associated data is not deleted from the database, but is marked as inactive, and will not be displayed to any expert user until it is reactivated by an administrator.
+
+## Database structure
+
+![ER diagram](http://vavit.no/adapt-staging/wiki/er.png)
+
+The AIMS database is comprised of several tables, as illustrated in the image above. Some of these are currently not in use, but might be utilized in future versions. Each table is described in detail in the subsections below.
+
+### _Users_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| userID | int(11) | No | * | |
+| email | varbinary(44) | No | | |
+| password | varchar(34) | No | | |
+| firstName | varbinary(44) | No | | |
+| lastName | varbinary(44) | No | | |
+
+The _Users_ table stores general information about users of the system. Data about both senior and expert users is stored here. The passwords are hashed and the email, first name and last name of each user is encrypted.
+
+### _ExpertUsers_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| userID | int(11) | No | * | Users.userID |
+This table lists the expert users of the system. Currently, no information other than what is stored in the _Users_ table is stored about expert users, but this might be added in the future.
+
+### _SeniorUsers_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| userID | int(11) | No | * | Users.userID |
+| address | varbinary(100) | Yes | | |
+| zipCode | varbinary(44) | Yes | | |
+| city | varbinary(44) | Yes | | |
+| phoneNumber | varbinary(44) | Yes | | |
+| isMale | bit(1) | No | | |
+| weight | smallint(5) | Yes | | |
+| height | smallint(5) | Yes | | |
+| usesWalkingAid | bit(1) | Yes | | |
+| numFalls6Mths | tinyint(3) | Yes | | |
+| numFalls12Mths | tinyint(3) | Yes | | |
+| livingIndependently | bit(1) | Yes | | |
+| dateJoinedAdapt | date | Yes | | |
+| birthDate | varbinary(44) | No | | |
+| active | bit(1) | No | | |
+
+This is an extensive table including many details about each senior user. Note that many of the fields are not required. The fields address, zipCode, city, phoneNumber, and birthDate are encrypted.
+
+### _ExpertSeniorLink_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| expertUserID | int(11) | No | * | ExpertUsers.userID |
+| seniorUserID | int(11) | No | * | SeniorUsers.userID |
+
+This table links expert users to senior users. An expert user does not nessecarily have access to every senior user - the senior users could be split into groups and assigned to different expert users. Thus, only senior users that are linked in this table are displayed for a certain expert user.
+
+### _MobilityIndexes_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| mobilityIndexID | int(11) | No | * | |
+| userID | int(11) | No | | SeniorUsers.userID |
+| timeCalculated | datetime | No | | |
+| timeDataCollected | date | No | | |
+| value | decimal(4,3) | No | | |
+
+All mobility indexes registered are stored here. _timeDataCollected_ means when the data was recorded by the sensor, while the _timeCalculated_ is when the value is stored in the database.
+
+### _BalanceIndexes_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| balanceIndexID | int(11) | No | * | |
+| userID | int(11) | No | | SeniorUsers.userID |
+| timeCalculated | datetime | No | | |
+| timeDataCollected | date | No | | |
+| value | mediumint(9) | No | | |
+
+Very similar to the _MobilityIndexes_ table, but stores balance indexes.
+
+### _ActivityIndexes_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| activityIndexID | int(11) | No | * | |
+| userID | int(11) | No | | SeniorUsers.userID |
+| timeCalculated | datetime | No | | |
+| timeDataCollected | date | No | | |
+| value | mediumint(9) | No | | |
+
+Very similar to the _MobilityIndexes_ table, but stores activity indexes.
+
+### _FeedbackMsgCustom_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| msgID | int(11) | No | * | |
+| userID | int(11) | No | | SeniorUsers.userID |
+| feedbackText | varbinary(500) | No | | |
+| timeCreated | datetime | No | | |
+| category | int(1) | No | | |
+
+Stores custom (i.e. not default messages displayed based on sensor data) feedback messages created for a certain senior user.
+
+### Tables currently not in use:
+* _FeedbackMsgDefault_: Stores default feedback messages that correspond to a specific combination of indexes.
+* _FeedbackMsgUserLink_: Stores links between a default feedback message and a senior user. Used if the default messages are not connected to specific indexes, and instead need to manually be assigned to a senior user by an expert user.
+* _FriendLink_: Links two senior users to store a friendship. Registering friends has been discussed as a possible future social feature of the system.
+* _Sensors_: Stores information about the sensor unit(s) used by a certain senior user. Needs to be used if data is to be collected over the internet from the sensor units in the future.
+* _Measurements_: Stores the raw sensor data collected from the sensor. Needs to be used if data is to be collected over the internet from the sensor units in the future.
