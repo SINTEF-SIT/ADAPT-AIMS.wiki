@@ -104,8 +104,15 @@ This table lists the expert users of the system. Currently, no information other
 | dateJoinedAdapt | date | Yes | | |
 | birthDate | varbinary(44) | No | | |
 | active | bit(1) | No | | |
+| showPersonalizedAIFeedback | bit(1) | No | | |
+| showPersonalizedBIFeedback | bit(1) | No | | |
+| comment | varbinary(1000) | Yes | | |
+| hasAccessedSystem | bit(1) | No | | |
 
-This is an extensive table including many details about each senior user. Note that many of the fields are not required. The fields address, zipCode, city, phoneNumber, and birthDate are encrypted.
+This is an extensive table including many details about each senior user. Note that many of the fields are not required. The fields address, zipCode, city, phoneNumber, birthDate and comment are encrypted.
+If a user is set to active=0, the user will not be visible in the system, and will appear to be deleted, but user data will not be deleted from the database.
+The fields _showPersonalizedAIFeedback_ and _showPersonalizedBIFeedback_ toggles whether the feedback messages displayed to the senior user are personalized messages created only for this senior user, or default messages based on the AI/BI values.
+The _hasAccessedSystem_ field is set to 1 when the senior user accesses the system for the first time. A tutorial video is automatically displayed, but only the first time the system is accessed.
 
 ### _ExpertSeniorLink_ table
 | Name | Type | Null | PK | FK |
@@ -148,19 +155,43 @@ Very similar to the _MobilityIndexes_ table, but stores balance indexes.
 
 Very similar to the _MobilityIndexes_ table, but stores activity indexes.
 
+### _FeedbackMsgDefault_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| msgID | int(11) | No | * | |
+| feedbackText | varbinary(1000) | No | | |
+| category | int(1) | No | | |
+| idx | int(1) | No | | |
+| exerciseID | int(11) | Yes | | Exercises.exerciseID |
+
+Stores default feedback messages that is displayed to senior users based on their current AI and BI value. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1), and the _idx_ field corresponds to the AI/BI value.
+
 ### _FeedbackMsgCustom_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
 | msgID | int(11) | No | * | |
 | userID | int(11) | No | | SeniorUsers.userID |
-| feedbackText | varbinary(500) | No | | |
+| feedbackText | varbinary(1000) | No | | |
 | timeCreated | datetime | No | | |
 | category | int(1) | No | | |
+| exerciseID | int(11) | Yes | | Exercises.exerciseID |
 
-Stores custom (i.e. not default messages displayed based on sensor data) feedback messages created for a certain senior user.
+Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e. not default messages displayed based on sensor data) created for a certain senior user. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1).
+
+### _Exercises_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| exerciseID | int(11) | No | * | |
+| title | varchar(50) | No | | |
+| imgFilename | varchar(50) | Yes | | |
+| textPreList | varchar(500) | Yes | | |
+| textList | varchar(1000) | Yes | | |
+| textPostList | varchar(200) | Yes | | |
+| textPostListBold | varchar(200) | Yes | | |
+
+Stores data about physical exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default feedback messages.
 
 ### Tables currently not in use:
-* _FeedbackMsgDefault_: Stores default feedback messages that correspond to a specific combination of indexes.
 * _FeedbackMsgUserLink_: Stores links between a default feedback message and a senior user. Used if the default messages are not connected to specific indexes, and instead need to manually be assigned to a senior user by an expert user.
 * _FriendLink_: Links two senior users to store a friendship. Registering friends has been discussed as a possible future social feature of the system.
 * _Sensors_: Stores information about the sensor unit(s) used by a certain senior user. Needs to be used if data is to be collected over the internet from the sensor units in the future.
