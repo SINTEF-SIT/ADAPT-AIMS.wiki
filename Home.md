@@ -192,7 +192,417 @@ Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e.
 Stores data about physical exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default feedback messages.
 
 ### Tables currently not in use:
-* _FeedbackMsgUserLink_: Stores links between a default feedback message and a senior user. Used if the default messages are not connected to specific indexes, and instead need to manually be assigned to a senior user by an expert user.
 * _FriendLink_: Links two senior users to store a friendship. Registering friends has been discussed as a possible future social feature of the system.
 * _Sensors_: Stores information about the sensor unit(s) used by a certain senior user. Needs to be used if data is to be collected over the internet from the sensor units in the future.
 * _Measurements_: Stores the raw sensor data collected from the sensor. Needs to be used if data is to be collected over the internet from the sensor units in the future.
+
+## REST API
+Database communication is done through a REST API written in PHP.
+
+For all endpoints that fetches, adds, or edits data about a specific user, a check is run to ensure that the user sending the request is either the senior user in question (if senior users have access to this endpoint), or an expert user with permission to administer the data for this senior user.
+
+JSON Web Tokens (JWT) are used to authenticate API calls. These are generated when a user logs in, and are included in every request. The userID is extracted from the token, and a new token is generated using the secret key. If the tokens do not match, the API will not return any data.
+
+Below are descriptions of each of the API endpoints.
+
+### GET
+
+#### getActivityIdxs.php
+Gets all registered activity index values for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+Array:
+* value
+* timeDataCollected
+* timeCalculated
+
+
+#### getBalanceIdxs.php
+Gets all registered balance index values for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+Array:
+* value
+* timeDataCollected
+* timeCalculated
+
+
+#### getExercises.php
+Fetches data about all physical exercises stored in the database.
+
+##### Request parameters
+None.
+
+##### Return data
+* exerciseID
+* title
+* imgFilename
+* textPreList
+* textList
+* textPostList
+* textPostListBold
+
+
+#### getFeedbackMsg.php
+Gets the current AI or BI feedback message for a given senior user. Depending on the _showPersonalizedAIFeedback_/_showPersonalizedBIFeedback_ in the _SeniorUsers_ table, the message is either default or personalized.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+| category | GET | Yes |
+| idx | GET | Yes |
+
+##### Return data
+* feedbackText
+* timeCreated _(if custom msg)_
+* msgID _(if default msg)_
+* idx _(if default msg)_
+* category
+* exerciseID
+* title
+* imgFilename
+* textPreList
+* textList
+* textPostList
+* textPostListBold
+
+
+#### getFeedbackMsgsCustom.php
+Gets all personalized feedback messages and linked exercises (if any) for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+Array:
+* feedbackText
+* timeCreated
+* category
+* exerciseID
+* title
+* imgFilename
+* textPreList
+* textList
+* textPostList
+* textPostListBold
+
+
+#### getFeedbackMsgsDefault.php
+Gets all default feedback messages and linked exercises (if any).
+
+##### Request parameters
+None.
+
+##### Return data
+Array:
+* msgID
+* feedbackText
+* category
+* idx
+* exerciseID
+* title
+* imgFilename
+* textPreList
+* textList
+* textPostList
+* textPostListBold
+
+
+#### getMobilityIdxs.php
+Gets all registered mobility index values for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+Array:
+* MobilityIndexes.mobilityIndexID
+* MobilityIndexes.value
+* MobilityIndexes.timeDataCollected
+* MobilityIndexes.timeCalculated
+
+
+#### getNewestActivityIdx.php
+Gets the current activity index value for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* value
+* timeDataCollected
+* timeCalculated
+
+
+#### getNewestChangeTime.php
+Gets the most recent time when either the MobilityIndexes, ActivityIndexes, BalanceIndexes or FeedbackMsgCustom tables were edited.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* timeCalculated
+
+
+#### getNewestMobilityIdx.php
+Gets the current mobility index value for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* value
+* timeDataCollected
+* timeCalculated
+
+
+#### getSeniorUserDetails.php
+Gets detailed information about a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* firstName
+* lastName
+* email
+* userID
+* address
+* zipCode
+* city
+* phoneNumber
+* isMale
+* weight
+* height
+* usesWalkingAid
+* numFalls3Mths
+* numFalls12Mths
+* livingIndependently
+* dateJoinedAdapt
+* birthDate
+* active
+* showPersonalizedAIFeedback
+* showPersonalizedBIFeedback
+* comment
+* hasAccessedSystem
+
+
+#### getSeniorUserOverview.php
+Gets basic information about the senior users that a given expert user has access to.
+
+##### Request parameters
+None (userID of expert user is extracted from the token).
+
+##### Return data
+* Users.userID
+* Users.firstName
+* Users.lastName
+* SeniorUsers.birthDate
+* MobilityIndexes.value
+
+
+### POST
+
+#### postActivityIdx.php
+Stores a new activity index value for a given senior user to the database.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| userID | POST | Yes |
+| timeDataCollected | POST | Yes |
+| activityIdx | POST | Yes |
+
+##### Return data
+* true/false
+
+
+#### postBalanceIdx.php
+Stores a new balance index value for a given senior user to the database.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| userID | POST | Yes |
+| timeDataCollected | POST | Yes |
+| balanceIdx | POST | Yes |
+
+##### Return data
+* true/false
+
+
+#### postFeedbackMsgCustom.php
+Stores a new custom feedback message, and (optionally) a link to an exercise, for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| userID | POST | Yes |
+| feedbackText | POST | Yes |
+| category | POST | Yes |
+
+##### Return data
+* true/false
+
+
+#### postMobilityIdx.php
+Stores a new mobility index value for a given senior user to the database.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| userID | POST | Yes |
+| mobilityIdx | POST | Yes |
+| timeDataCollected | POST | Yes |
+
+##### Return data
+* true/false
+
+
+#### postSeniorUser.php
+Stores a new senior user to the database.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| expertUserID | POST | Yes |
+| email | POST | Yes |
+| password | POST | Yes |
+| firstName | POST | Yes |
+| lastName | POST | Yes |
+| birthDate | POST | Yes |
+| isMale | POST | Yes |
+| address | POST | No |
+| zipCode | POST | No |
+| city | POST | No |
+| phone | POST | No |
+| weight | POST | No |
+| height | POST | No |
+| falls3Mths | POST | No |
+| falls12Mths | POST | No |
+| comment | POST | No |
+| usesWalkingAid | POST | No |
+| livingIndependently | POST | No |
+
+##### Return data
+* true/false
+
+
+### PUT
+
+#### putFeedbackMsgDefault.php
+Updates the default feedback messages. Designed to receive all the default feedback messages in one request.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| msg-x[1] | POST | Yes |
+| exercise-x[1] | POST | Yes[2] |
+
+[1]: x = feedback message id
+[2] Use number smaller than 0 to set no exercise
+
+
+##### Return data
+* true/false
+
+
+#### putHasAccessedSystem.php
+Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is question has accessed the system for the first time.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* true/false
+
+
+#### putMobilityIdx.php
+Overwrites a certain MI value.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| mobilityIdx | POST | Yes |
+| mobilityIndexID | POST | Yes |
+
+##### Return data
+* true/false
+
+#### putSeniorUserInactive.php
+Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the system any more.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+* true/false
+
+
+#### putShowCustomFeedback.php
+Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields in _SeniorUsers_ for a given senior user.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+| category | GET | Yes |
+| value | GET | Yes |
+
+##### Return data
+* true/false
+
+#### putUserData.php
+Updates the user data for a given senior user in the database.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| seniorUserID | POST | Yes |
+| firstName | POST | Yes |
+| lastName | POST | Yes |
+| email | POST | Yes |
+| address | POST | No |
+| zipCode | POST | No |
+| city | POST | No |
+| phone | POST | No |
+| weight | POST | No |
+| height | POST | No |
+| falls3Mths | POST | No |
+| falls12Mths | POST | No |
+| comment | POST | No |
+| usesWalkingAid | POST | No |
+| livingIndependently | POST | No |
+##### Return data
+* true/false
+
+
+### DELETE
+There are currently no endpoints for deleting data from the database.
