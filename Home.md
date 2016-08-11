@@ -513,6 +513,32 @@ Stores a new senior user to the database.
 
 ### PUT
 
+
+#### putActivityIdx.php
+Overwrites a certain AI value.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| activityIdx | POST | Yes |
+| activityIndexID | POST | Yes |
+
+##### Return data
+* true/false
+
+
+#### putBalanceIdx.php
+Overwrites a certain BI value.
+
+##### Request parameters
+| Name | Type | Required |
+| --- | --- | --- |
+| balanceIdx | POST | Yes |
+| balanceIndexID | POST | Yes |
+
+##### Return data
+* true/false
+
 #### putFeedbackMsgDefault.php
 Updates the default feedback messages. Designed to receive all the default feedback messages in one request.
 
