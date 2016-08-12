@@ -203,17 +203,47 @@ For all endpoints that fetches, adds, or edits data about a specific user, a che
 
 JSON Web Tokens (JWT) are used to authenticate API calls. These are generated when a user logs in, and are included in every request. The userID is extracted from the token, and a new token is generated using the secret key. If the tokens do not match, the API will not return any data.
 
-Below are descriptions of each of the API endpoints.
+Below is an overview of the API endpoints, followed by a detailed description of each endpoint.
+
+###
+Endpoint overview
+| HTTP request type | Name |
+| --- | --- |
+| GET | activityIdx.php |
+| POST | activityIdx.php |
+| PUT | activityIdx.php |
+| GET | balanceIdx.php |
+| POST | balanceIdx.php |
+| PUT | balanceIdx.php |
+| GET | exercises.php |
+| GET | feedback.php |
+| GET | feedbackCustom.php |
+| POST | feedbackCustom.php |
+| PUT | feedbackCustom.php |
+| GET | feedbackDefault.php |
+| PUT | feedbackDefault.php |
+| PUT | hasAccessedSystem.php |
+| GET | mobilityIdx.php |
+| POST | mobilityIdx.php |
+| PUT | mobilityIdx.php |
+| GET | newestChangeTime.php |
+| PUT | seniorUserActiveStatus.php |
+| GET | seniorUserData.php |
+| POST | seniorUserData.php |
+| PUT | seniorUserData.php |
+| GET | seniorUserOverview.php |
+| PUT | showCustomFeedback.php |
 
 ### GET
 
-#### getActivityIdxs.php
-Gets all registered activity index values for a given senior user.
+#### activityIdx.php
+Gets all registered activity index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
 | Name | Type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
+| getNewest | GET | No |
 
 ##### Return data
 Array:
@@ -222,13 +252,14 @@ Array:
 * timeCalculated
 
 
-#### getBalanceIdxs.php
-Gets all registered balance index values for a given senior user.
+#### balanceIdx.php
+Gets all registered balance index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
 | Name | Type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
+| getNewest | GET | No |
 
 ##### Return data
 Array:
@@ -237,7 +268,7 @@ Array:
 * timeCalculated
 
 
-#### getExercises.php
+#### exercises.php
 Fetches data about all physical exercises stored in the database.
 
 ##### Request parameters
@@ -253,7 +284,7 @@ None.
 * textPostListBold
 
 
-#### getFeedbackMsg.php
+#### feedback.php
 Gets the current AI or BI feedback message for a given senior user. Depending on the _showPersonalizedAIFeedback_/_showPersonalizedBIFeedback_ in the _SeniorUsers_ table, the message is either default or personalized.
 
 ##### Request parameters
@@ -278,7 +309,7 @@ Gets the current AI or BI feedback message for a given senior user. Depending on
 * textPostListBold
 
 
-#### getFeedbackMsgsCustom.php
+#### feedbackCustom.php
 Gets all personalized feedback messages and linked exercises (if any) for a given senior user.
 
 ##### Request parameters
@@ -300,7 +331,7 @@ Array:
 * textPostListBold
 
 
-#### getFeedbackMsgsDefault.php
+#### feedbackDefault.php
 Gets all default feedback messages and linked exercises (if any).
 
 ##### Request parameters
@@ -321,13 +352,14 @@ Array:
 * textPostListBold
 
 
-#### getMobilityIdxs.php
-Gets all registered mobility index values for a given senior user.
+#### mobilityIdx.php
+Gets all registered mobility index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
 | Name | Type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
+| getNewest | GET | No |
 
 ##### Return data
 Array:
@@ -337,21 +369,7 @@ Array:
 * MobilityIndexes.timeCalculated
 
 
-#### getNewestActivityIdx.php
-Gets the current activity index value for a given senior user.
-
-##### Request parameters
-| Name | Type | Required |
-| --- | --- | --- |
-| seniorUserID | GET | Yes |
-
-##### Return data
-* value
-* timeDataCollected
-* timeCalculated
-
-
-#### getNewestChangeTime.php
+#### newestChangeTime.php
 Gets the most recent time when either the MobilityIndexes, ActivityIndexes, BalanceIndexes or FeedbackMsgCustom tables were edited.
 
 ##### Request parameters
@@ -363,21 +381,7 @@ Gets the most recent time when either the MobilityIndexes, ActivityIndexes, Bala
 * timeCalculated
 
 
-#### getNewestMobilityIdx.php
-Gets the current mobility index value for a given senior user.
-
-##### Request parameters
-| Name | Type | Required |
-| --- | --- | --- |
-| seniorUserID | GET | Yes |
-
-##### Return data
-* value
-* timeDataCollected
-* timeCalculated
-
-
-#### getSeniorUserDetails.php
+#### seniorUserData.php
 Gets detailed information about a given senior user.
 
 ##### Request parameters
@@ -410,7 +414,7 @@ Gets detailed information about a given senior user.
 * hasAccessedSystem
 
 
-#### getSeniorUserOverview.php
+#### seniorUserOverview.php
 Gets basic information about the senior users that a given expert user has access to.
 
 ##### Request parameters
@@ -426,7 +430,7 @@ None (userID of expert user is extracted from the token).
 
 ### POST
 
-#### postActivityIdx.php
+#### activityIdx.php
 Stores a new activity index value for a given senior user to the database.
 
 ##### Request parameters
@@ -440,7 +444,7 @@ Stores a new activity index value for a given senior user to the database.
 * true/false
 
 
-#### postBalanceIdx.php
+#### balanceIdx.php
 Stores a new balance index value for a given senior user to the database.
 
 ##### Request parameters
@@ -454,7 +458,7 @@ Stores a new balance index value for a given senior user to the database.
 * true/false
 
 
-#### postFeedbackMsgCustom.php
+#### feedbackCustom.php
 Stores a new custom feedback message, and (optionally) a link to an exercise, for a given senior user.
 
 ##### Request parameters
@@ -468,7 +472,7 @@ Stores a new custom feedback message, and (optionally) a link to an exercise, fo
 * true/false
 
 
-#### postMobilityIdx.php
+#### mobilityIdx.php
 Stores a new mobility index value for a given senior user to the database.
 
 ##### Request parameters
@@ -482,7 +486,7 @@ Stores a new mobility index value for a given senior user to the database.
 * true/false
 
 
-#### postSeniorUser.php
+#### seniorUserData.php
 Stores a new senior user to the database.
 
 ##### Request parameters
@@ -514,7 +518,7 @@ Stores a new senior user to the database.
 ### PUT
 
 
-#### putActivityIdx.php
+#### activityIdx.php
 Overwrites a certain AI value.
 
 ##### Request parameters
@@ -527,7 +531,7 @@ Overwrites a certain AI value.
 * true/false
 
 
-#### putBalanceIdx.php
+#### balanceIdx.php
 Overwrites a certain BI value.
 
 ##### Request parameters
@@ -539,7 +543,7 @@ Overwrites a certain BI value.
 ##### Return data
 * true/false
 
-#### putFeedbackMsgDefault.php
+#### feedbackDefault.php
 Updates the default feedback messages. Designed to receive all the default feedback messages in one request.
 
 ##### Request parameters
@@ -556,7 +560,7 @@ Updates the default feedback messages. Designed to receive all the default feedb
 * true/false
 
 
-#### putHasAccessedSystem.php
+#### hasAccessedSystem.php
 Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is question has accessed the system for the first time.
 
 ##### Request parameters
@@ -568,7 +572,7 @@ Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is
 * true/false
 
 
-#### putMobilityIdx.php
+#### mobilityIdx.php
 Overwrites a certain MI value.
 
 ##### Request parameters
@@ -580,7 +584,7 @@ Overwrites a certain MI value.
 ##### Return data
 * true/false
 
-#### putSeniorUserInactive.php
+#### seniorUserActiveStatus.php
 Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the system any more.
 
 ##### Request parameters
@@ -592,7 +596,7 @@ Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the
 * true/false
 
 
-#### putShowCustomFeedback.php
+#### showCustomFeedback.php
 Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields in _SeniorUsers_ for a given senior user.
 
 ##### Request parameters
@@ -605,7 +609,7 @@ Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields 
 ##### Return data
 * true/false
 
-#### putUserData.php
+#### seniorUserData.php
 Updates the user data for a given senior user in the database.
 
 ##### Request parameters
