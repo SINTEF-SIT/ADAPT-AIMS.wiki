@@ -205,8 +205,7 @@ JSON Web Tokens (JWT) are used to authenticate API calls. These are generated wh
 
 Below is an overview of the API endpoints, followed by a detailed description of each endpoint.
 
-###
-Endpoint overview
+### Endpoint overview
 | HTTP request type | Name |
 | --- | --- |
 | GET | activityIdx.php |
@@ -240,7 +239,7 @@ Endpoint overview
 Gets all registered activity index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 | getNewest | GET | No |
@@ -256,7 +255,7 @@ Array:
 Gets all registered balance index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 | getNewest | GET | No |
@@ -288,7 +287,7 @@ None.
 Gets the current AI or BI feedback message for a given senior user. Depending on the _showPersonalizedAIFeedback_/_showPersonalizedBIFeedback_ in the _SeniorUsers_ table, the message is either default or personalized.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 | category | GET | Yes |
@@ -313,7 +312,7 @@ Gets the current AI or BI feedback message for a given senior user. Depending on
 Gets all personalized feedback messages and linked exercises (if any) for a given senior user.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 
@@ -356,7 +355,7 @@ Array:
 Gets all registered mobility index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 | getNewest | GET | No |
@@ -373,7 +372,7 @@ Array:
 Gets the most recent time when either the MobilityIndexes, ActivityIndexes, BalanceIndexes or FeedbackMsgCustom tables were edited.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 
@@ -385,7 +384,7 @@ Gets the most recent time when either the MobilityIndexes, ActivityIndexes, Bala
 Gets detailed information about a given senior user.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 
@@ -434,7 +433,7 @@ None (userID of expert user is extracted from the token).
 Stores a new activity index value for a given senior user to the database.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | userID | POST | Yes |
 | timeDataCollected | POST | Yes |
@@ -448,7 +447,7 @@ Stores a new activity index value for a given senior user to the database.
 Stores a new balance index value for a given senior user to the database.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | userID | POST | Yes |
 | timeDataCollected | POST | Yes |
@@ -462,7 +461,7 @@ Stores a new balance index value for a given senior user to the database.
 Stores a new custom feedback message, and (optionally) a link to an exercise, for a given senior user.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | userID | POST | Yes |
 | feedbackText | POST | Yes |
@@ -476,7 +475,7 @@ Stores a new custom feedback message, and (optionally) a link to an exercise, fo
 Stores a new mobility index value for a given senior user to the database.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | userID | POST | Yes |
 | mobilityIdx | POST | Yes |
@@ -490,7 +489,7 @@ Stores a new mobility index value for a given senior user to the database.
 Stores a new senior user to the database.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | expertUserID | POST | Yes |
 | email | POST | Yes |
@@ -522,7 +521,7 @@ Stores a new senior user to the database.
 Overwrites a certain AI value.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | activityIdx | POST | Yes |
 | activityIndexID | POST | Yes |
@@ -535,7 +534,7 @@ Overwrites a certain AI value.
 Overwrites a certain BI value.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | balanceIdx | POST | Yes |
 | balanceIndexID | POST | Yes |
@@ -547,7 +546,7 @@ Overwrites a certain BI value.
 Updates the default feedback messages. Designed to receive all the default feedback messages in one request.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | msg-x[1] | POST | Yes |
 | exercise-x[1] | POST | Yes[2] |
@@ -564,7 +563,7 @@ Updates the default feedback messages. Designed to receive all the default feedb
 Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is question has accessed the system for the first time.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 
@@ -576,7 +575,7 @@ Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is
 Overwrites a certain MI value.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | mobilityIdx | POST | Yes |
 | mobilityIndexID | POST | Yes |
@@ -588,7 +587,7 @@ Overwrites a certain MI value.
 Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the system any more.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 
@@ -600,7 +599,7 @@ Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the
 Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields in _SeniorUsers_ for a given senior user.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | GET | Yes |
 | category | GET | Yes |
@@ -613,7 +612,7 @@ Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields 
 Updates the user data for a given senior user in the database.
 
 ##### Request parameters
-| Name | Type | Required |
+| Name | Parameter type | Required |
 | --- | --- | --- |
 | seniorUserID | POST | Yes |
 | firstName | POST | Yes |
