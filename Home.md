@@ -73,12 +73,12 @@ The AIMS database is comprised of several tables, as illustrated in the image ab
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
 | userID | int(11) | No | * | |
-| email | varbinary(44) | No | | |
+| username | varbinary(44) | No | | |
 | password | varchar(34) | No | | |
 | firstName | varbinary(44) | No | | |
 | lastName | varbinary(44) | No | | |
 
-The _Users_ table stores general information about users of the system. Data about both senior and expert users is stored here. The passwords are hashed and the email, first name and last name of each user is encrypted.
+The _Users_ table stores general information about users of the system. Data about both senior and expert users is stored here. The passwords are hashed and the username, first name and last name of each user is encrypted.
 
 ### _ExpertUsers_ table
 | Name | Type | Null | PK | FK |
@@ -391,7 +391,7 @@ Gets detailed information about a given senior user.
 ##### Return data
 * firstName
 * lastName
-* email
+* username
 * userID
 * address
 * zipCode
@@ -492,7 +492,7 @@ Stores a new senior user to the database.
 | Name | Parameter type | Required |
 | --- | --- | --- |
 | expertUserID | POST | Yes |
-| email | POST | Yes |
+| username | POST | Yes |
 | password | POST | Yes |
 | firstName | POST | Yes |
 | lastName | POST | Yes |
@@ -617,7 +617,7 @@ Updates the user data for a given senior user in the database.
 | seniorUserID | POST | Yes |
 | firstName | POST | Yes |
 | lastName | POST | Yes |
-| email | POST | Yes |
+| username | POST | Yes |
 | address | POST | No |
 | zipCode | POST | No |
 | city | POST | No |
