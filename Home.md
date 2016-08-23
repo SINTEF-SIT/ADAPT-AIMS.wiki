@@ -93,6 +93,7 @@ This table lists the expert users of the system. Currently, no information other
 | address | varbinary(100) | Yes | | |
 | zipCode | varbinary(44) | Yes | | |
 | city | varbinary(44) | Yes | | |
+| email | varbinary(100) | Yes | | |
 | phoneNumber | varbinary(44) | Yes | | |
 | isMale | bit(1) | No | | |
 | weight | smallint(5) | Yes | | |
@@ -396,6 +397,7 @@ Gets detailed information about a given senior user.
 * address
 * zipCode
 * city
+* email
 * phoneNumber
 * isMale
 * weight
@@ -501,6 +503,7 @@ Stores a new senior user to the database.
 | address | POST | No |
 | zipCode | POST | No |
 | city | POST | No |
+| email | POST | No |
 | phone | POST | No |
 | weight | POST | No |
 | height | POST | No |
@@ -621,6 +624,7 @@ Updates the user data for a given senior user in the database.
 | address | POST | No |
 | zipCode | POST | No |
 | city | POST | No |
+| email | POST | No |
 | phone | POST | No |
 | weight | POST | No |
 | height | POST | No |
