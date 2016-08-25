@@ -115,6 +115,15 @@ If a user is set to active=0, the user will not be visible in the system, and wi
 The fields _showPersonalizedAIFeedback_ and _showPersonalizedBIFeedback_ toggles whether the feedback messages displayed to the senior user are personalized messages created only for this senior user, or default messages based on the AI/BI values.
 The _hasAccessedSystem_ field is set to 1 when the senior user accesses the system for the first time. A tutorial video is automatically displayed, but only the first time the system is accessed.
 
+### _Admin_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| userID | int(1) | No | * | |
+| adminPassword | varchar(34) | No | | |
+
+A separate table not linked to any other table in the database. Stores the password for the administrator user.
+
+
 ### _ExpertSeniorLink_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
