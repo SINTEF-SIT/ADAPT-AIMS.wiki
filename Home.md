@@ -99,7 +99,7 @@ This table lists the expert users of the system. Currently, no information other
 | weight | smallint(5) | Yes | | |
 | height | smallint(5) | Yes | | |
 | usesWalkingAid | bit(1) | Yes | | |
-| numFalls6Mths | tinyint(3) | Yes | | |
+| numFalls3Mths | tinyint(3) | Yes | | |
 | numFalls12Mths | tinyint(3) | Yes | | |
 | livingIndependently | bit(1) | Yes | | |
 | dateJoinedAdapt | date | Yes | | |
