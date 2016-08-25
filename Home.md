@@ -65,8 +65,6 @@ The buttons lead to the following pages:
 
 ## Database structure
 
-![ER diagram](http://vavit.no/adapt-staging/wiki/er.png)
-
 The AIMS database is comprised of several tables, as illustrated in the image above. Some of these are currently not in use, but might be utilized in future versions. Each table is described in detail in the subsections below.
 
 ### _Users_ table
