@@ -121,7 +121,7 @@ The _hasAccessedSystem_ field is set to 1 when the senior user accesses the syst
 | userID | int(1) | No | * | |
 | adminPassword | varchar(34) | No | | |
 
-A separate table not linked to any other table in the database. Stores the password for the administrator user.
+A separate table not linked to any other table in the database. Stores the password for the administrator user. UserID for the admin user is 0.
 
 
 ### _ExpertSeniorLink_ table
@@ -225,6 +225,7 @@ Below is an overview of the API endpoints, followed by a detailed description of
 | POST | balanceIdx.php |
 | PUT | balanceIdx.php |
 | GET | exercises.php |
+| GET | expertUserOverview.php |
 | GET | feedback.php |
 | GET | feedbackCustom.php |
 | POST | feedbackCustom.php |
@@ -292,6 +293,19 @@ None.
 * textPostList
 * textPostListBold
 
+
+#### GET - expertUserOverview.php
+Returns all expert users when requested by the admin user.
+
+##### Request parameters
+None.
+
+##### Return data
+* userID
+* username
+* firstName
+* lastName
+* Array: seniorUserID
 
 #### GET - feedback.php
 Gets the current AI or BI feedback message for a given senior user. Depending on the _showPersonalizedAIFeedback_/_showPersonalizedBIFeedback_ in the _SeniorUsers_ table, the message is either default or personalized.
@@ -425,7 +439,7 @@ Gets detailed information about a given senior user.
 
 
 #### GET - seniorUserOverview.php
-Gets basic information about the senior users that a given expert user has access to.
+Gets basic information about the senior users that a given expert user has access to. If accessed by the admin user, all senior users are returned.
 
 ##### Request parameters
 None (userID of expert user is extracted from the token).
@@ -435,7 +449,9 @@ None (userID of expert user is extracted from the token).
 * Users.firstName
 * Users.lastName
 * SeniorUsers.birthDate
-* MobilityIndexes.value
+* MobilityIndexes.value[1]
+
+[1]: Only when accessed by an expert user
 
 
 ### POST
