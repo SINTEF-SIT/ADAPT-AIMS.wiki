@@ -186,12 +186,13 @@ Stores default feedback messages that is displayed to senior users based on thei
 | category | int(1) | No | | |
 | exerciseID | int(11) | Yes | | Exercises.exerciseID |
 
-Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e. not default messages displayed based on sensor data) created for a certain senior user. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1).
+Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e. not default messages displayed based on sensor data) created for a certain senior user. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1). 
 
 ### _Exercises_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
 | exerciseID | int(11) | No | * | |
+| category | int(1) | No | | |
 | title | varchar(50) | No | | |
 | imgFilename | varchar(50) | Yes | | |
 | textPreList | varchar(500) | Yes | | |
@@ -199,7 +200,7 @@ Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e.
 | textPostList | varchar(200) | Yes | | |
 | textPostListBold | varchar(200) | Yes | | |
 
-Stores data about physical exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default feedback messages.
+Stores data about physical exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default feedback messages. The _category_ field says whether the exercise is to stimulate physical activity (category=0) or to improve balance (category=1). Activity exercises can be linked to activity feedback, and a balance exercise can be linked to balance feedback.
 
 ### Tables currently not in use:
 * _FriendLink_: Links two senior users to store a friendship. Registering friends has been discussed as a possible future social feature of the system.
