@@ -109,9 +109,9 @@ This table lists the expert users of the system. Currently, no information other
 | showPersonalizedBIFeedback | bit(1) | No | | |
 | comment | varbinary(1000) | Yes | | |
 | hasAccessedSystem | bit(1) | No | | |
-| MIChartLineValue | double | No | | |
-| BIChartLineValue | double | No | | |
-| AIChartLineValue | double | No | | |
+| AIChartLineValue | double(4,3) | No | | |
+| BIThresholdLower | double(4,3) | No | | |
+| BIThresholdUpper | double(4,3) | No | | |
 
 This is an extensive table including many details about each senior user. Note that many of the fields are not required. The fields address, zipCode, city, phoneNumber, birthDate and comment are encrypted.
 If a user is set to active=0, the user will not be visible in the system, and will appear to be deleted, but user data will not be deleted from the database.
