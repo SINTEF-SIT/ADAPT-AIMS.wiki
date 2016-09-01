@@ -153,7 +153,7 @@ All mobility indexes registered are stored here. _timeDataCollected_ means when 
 | userID | int(11) | No | | SeniorUsers.userID |
 | timeCalculated | datetime | No | | |
 | timeDataCollected | date | No | | |
-| value | mediumint(9) | No | | |
+| value | double(4,3) | No | | |
 
 Very similar to the _MobilityIndexes_ table, but stores balance indexes.
 
