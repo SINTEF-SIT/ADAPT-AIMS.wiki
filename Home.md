@@ -11,13 +11,14 @@ The AIMS system is a web-based system that uses data collected from a wearable m
 ## Indexes
 The sensor data is used to produce three different indexes, that can tell us something about the physical status of the user.
 
-### Mobility index
+### Mobility index (MI)
 The mobility index (MI) is a representation of the _quality_ of the user's movements. This will hopefully be a good indicator of the user's risk of falling (this is mainly what the researchers at NTNU aims to find out). The rate at which the MI changes can vary greatly from user to user: some might see changes after weeks or even days, while others might not see changes after several months.
+UPDATE: As of september 2016, the MI is no longer stored in the system, as it is considered sufficient to present BI and AI values (see sections below) to the senior users.
 
-### Balance index
+### Balance index (BI)
 The balance index (BI) shows the current balance of the user. This indicator is similar to the mobility index, but this value may be udated more frequently.
 
-### Activity index
+### Activity index (AI)
 The activity index (AI) indicates how physically active the user has been (e.g. how many steps the user has taken). This can be used to motivate the user to be more physically active. This index is fairly easy to understand, and the user can see immediate results from after being physically active. However, there is not always a correlation between the amount of physical activity and the user's balance (i.e. risk of falling), so it is important not to focus solely on this index.
 
 ## User interfaces
@@ -27,17 +28,14 @@ The system presents two different user interfaces, based on whether the user is 
 
 ![Senior user view](http://vavit.no/adapt-staging/wiki/seniorview.png)
 
-Senior users are presented with a single page, containing charts and an image to represent the current mobility index (see image above).
+Senior users are presented with a webapp divided into tabs, where the first tab containing charts and an image to represent the current balance index (see image above).
 
-* On the top of the page, a **gauge chart** represents the user's mobility index. This chart updates whenever the MI value changes in the database.
+* On the top of the page, a **gauge chart** represents the user's balance index. This chart updates whenever the BI value changes in the database.
 * The middle chart presents the changes to the balance index the last month.
 * The bottom chart presents the changes to the activity index the last month.
-* The green box near the bottom of the page presents feedback messages created by expert users for this particular senior user. In future updates, these feedback messages might be generalized and picked automatically based on sensor data. There are two kinds of feedback messages: activity and balance feedback, which are presented separately.
-* The footer at the bottom of the page presents the name of the logged in user, the time since the last change in the data cencerning this user, and a button that takes the user to the settings view.
 
-The page is built so that all the elements should fit to the screen, to prevent the need for scrolling. The user should not need to interact with the system at all after logging in, except for opening the settings view.
+The second tab presents feedback messages and recommended exercises to the user based on the BI value (can also be personalized). The third tab presents all exercises registered in the system, along with a log out button. The last tab contains a video presenting the system and how it is used.
 
-The Settings page currently only holds a back button and a log out button, but more will likely be added here in the future.
 
 ### Expert view
 
@@ -45,18 +43,17 @@ The Settings page currently only holds a back button and a log out button, but m
 
 ![Expert main view](http://vavit.no/adapt-staging/wiki/expert-main.png)
 
-When an expert user logges in, the first page presents an overview of all senior users assigned to this expert user, including their age and mobility index. There is also a search field to quickly find a  specific user, and a button to create a new senior user.
+When an expert user logges in, the first page presents an overview of all senior users assigned to this expert user, including their age, balance index and activity index. There is also a search field to quickly find a  specific user, and a button to create a new senior user.
 
 #### User detail page
 
 
 ![Expert user detail view](http://vavit.no/adapt-staging/wiki/expert-userdetail.png)
 
-The user detail view presents a table with all the information registered about the senior user, a set of buttons, and charts presenting the mobility, balance and activity indexes over time.
+The user detail view presents a table with all the information registered about the senior user, a set of buttons, and charts presenting the balance and activity indexes over time.
 
 The buttons lead to the following pages:
 
-* **Register new mobility index**: A form for entering the date and value of a new mobility index.
 * **Register new balance index**: A file upload form for uploading a CSV file with balance indexes. Can also hit a button to be taken to another form for entering each value manually.
 * **Register new activity index**: Same as the page described above, but for activity indexes.
 * **Create/edit feedback**: A page that presents the current and past feedback messages (if any) for the two categories _activity_ and _balance_ feedback, and a text field for each of the categories to entering a new feedback message.
@@ -110,8 +107,6 @@ This table lists the expert users of the system. Currently, no information other
 | comment | varbinary(1000) | Yes | | |
 | hasAccessedSystem | bit(1) | No | | |
 | AIChartLineValue | double(4,3) | No | | |
-| BIThresholdLower | double(4,3) | No | | |
-| BIThresholdUpper | double(4,3) | No | | |
 
 This is an extensive table including many details about each senior user. Note that many of the fields are not required. The fields address, zipCode, city, phoneNumber, birthDate and comment are encrypted.
 If a user is set to active=0, the user will not be visible in the system, and will appear to be deleted, but user data will not be deleted from the database.
@@ -135,17 +130,6 @@ A separate table not linked to any other table in the database. Stores the passw
 
 This table links expert users to senior users. An expert user does not nessecarily have access to every senior user - the senior users could be split into groups and assigned to different expert users. Thus, only senior users that are linked in this table are displayed for a certain expert user.
 
-### _MobilityIndexes_ table
-| Name | Type | Null | PK | FK |
-| --- | --- | --- | --- | --- |
-| mobilityIndexID | int(11) | No | * | |
-| userID | int(11) | No | | SeniorUsers.userID |
-| timeCalculated | datetime | No | | |
-| timeDataCollected | date | No | | |
-| value | decimal(4,3) | No | | |
-
-All mobility indexes registered are stored here. _timeDataCollected_ means when the data was recorded by the sensor, while the _timeCalculated_ is when the value is stored in the database.
-
 ### _BalanceIndexes_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
@@ -155,7 +139,7 @@ All mobility indexes registered are stored here. _timeDataCollected_ means when 
 | timeDataCollected | date | No | | |
 | value | double(4,3) | No | | |
 
-Very similar to the _MobilityIndexes_ table, but stores balance indexes.
+All balance indexes registered are stored here. _timeDataCollected_ means when the data was recorded by the sensor, while the _timeCalculated_ is when the value is stored in the database.
 
 ### _ActivityIndexes_ table
 | Name | Type | Null | PK | FK |
@@ -166,7 +150,7 @@ Very similar to the _MobilityIndexes_ table, but stores balance indexes.
 | timeDataCollected | date | No | | |
 | value | mediumint(9) | No | | |
 
-Very similar to the _MobilityIndexes_ table, but stores activity indexes.
+Very similar to the _BalanceIndexes_ table, but stores activity indexes.
 
 ### _FeedbackMsgDefault_ table
 | Name | Type | Null | PK | FK |
@@ -238,9 +222,6 @@ Below is an overview of the API endpoints, followed by a detailed description of
 | GET | feedbackDefault.php |
 | PUT | feedbackDefault.php |
 | PUT | hasAccessedSystem.php |
-| GET | mobilityIdx.php |
-| POST | mobilityIdx.php |
-| PUT | mobilityIdx.php |
 | GET | newestChangeTime.php |
 | PUT | seniorUserActiveStatus.php |
 | GET | seniorUserData.php |
@@ -379,25 +360,8 @@ Array:
 * textPostListBold
 
 
-#### GET - mobilityIdx.php
-Gets all registered mobility index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
-
-##### Request parameters
-| Name | Parameter type | Required |
-| --- | --- | --- |
-| seniorUserID | GET | Yes |
-| getNewest | GET | No |
-
-##### Return data
-Array:
-* MobilityIndexes.mobilityIndexID
-* MobilityIndexes.value
-* MobilityIndexes.timeDataCollected
-* MobilityIndexes.timeCalculated
-
-
 #### GET - newestChangeTime.php
-Gets the most recent time when either the MobilityIndexes, ActivityIndexes, BalanceIndexes or FeedbackMsgCustom tables were edited.
+Gets the most recent time when either the ActivityIndexes, BalanceIndexes or FeedbackMsgCustom tables were edited.
 
 ##### Request parameters
 | Name | Parameter type | Required |
@@ -453,9 +417,6 @@ None (userID of expert user is extracted from the token).
 * Users.firstName
 * Users.lastName
 * SeniorUsers.birthDate
-* MobilityIndexes.value[1]
-
-[1]: Only when accessed by an expert user
 
 
 ### POST
@@ -497,20 +458,6 @@ Stores a new custom feedback message, and (optionally) a link to an exercise, fo
 | userID | POST | Yes |
 | feedbackText | POST | Yes |
 | category | POST | Yes |
-
-##### Return data
-* true/false
-
-
-#### POST - mobilityIdx.php
-Stores a new mobility index value for a given senior user to the database.
-
-##### Request parameters
-| Name | Parameter type | Required |
-| --- | --- | --- |
-| userID | POST | Yes |
-| mobilityIdx | POST | Yes |
-| timeDataCollected | POST | Yes |
 
 ##### Return data
 * true/false
@@ -615,18 +562,6 @@ Sets the _hasAccessedSystem_ field in _SeniorUsers_ to 1 when the senior user is
 ##### Return data
 * true/false
 
-
-#### PUT - mobilityIdx.php
-Overwrites a certain MI value.
-
-##### Request parameters
-| Name | Parameter type | Required |
-| --- | --- | --- |
-| mobilityIdx | POST | Yes |
-| mobilityIndexID | POST | Yes |
-
-##### Return data
-* true/false
 
 #### PUT - seniorUserActiveStatus.php
 Sets the _active_ field in _SeniorUsers_ to 0, making the user not appear in the system any more.
