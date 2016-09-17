@@ -6,17 +6,18 @@ ADAPT is a research project conducted by SINTEF and NTNU, and its aim is to inve
 ## About AIMS
 The AIMS system is a web-based system that uses data collected from a wearable movement sensor (accelerometer, gyroscope and compass), which can say something about the user's risk of falling. The user wears the sensor for a certain period of time, and the sensor data is then collected (this might be done automatically in a future version of the system) and values based on the sensor data are entered into the system. An overview of the system is shown in the image below.
 
-![AIMS overview](http://vavit.no/adapt-staging/wiki/overview.png)
+![AIMS overview](http://vavit.no/adapt-staging/wiki-img/overview.png)
 
 ## Indexes
 The sensor data is used to produce three different indexes, that can tell us something about the physical status of the user.
 
 ### Mobility index (MI)
 The mobility index (MI) is a representation of the _quality_ of the user's movements. This will hopefully be a good indicator of the user's risk of falling (this is mainly what the researchers at NTNU aims to find out). The rate at which the MI changes can vary greatly from user to user: some might see changes after weeks or even days, while others might not see changes after several months.
+
 UPDATE: As of september 2016, the MI is no longer stored in the system, as it is considered sufficient to present BI and AI values (see sections below) to the senior users.
 
 ### Balance index (BI)
-The balance index (BI) shows the current balance of the user. This indicator is similar to the mobility index, but this value may be udated more frequently.
+The balance index (BI) shows the current balance of the user. This indicator is similar to the mobility index, and unlike the activity index, represents _how_ the user moves, not the quantity of physical activity.
 
 ### Activity index (AI)
 The activity index (AI) indicates how physically active the user has been (e.g. how many steps the user has taken). This can be used to motivate the user to be more physically active. This index is fairly easy to understand, and the user can see immediate results from after being physically active. However, there is not always a correlation between the amount of physical activity and the user's balance (i.e. risk of falling), so it is important not to focus solely on this index.
@@ -26,29 +27,29 @@ The system presents two different user interfaces, based on whether the user is 
 
 ### Senior view
 
-![Senior user view](http://vavit.no/adapt-staging/wiki/seniorview.png)
+![Senior user view](http://vavit.no/adapt-staging/wiki-img/seniorview.png)
 
 Senior users are presented with a webapp divided into tabs, where the first tab containing charts and an image to represent the current balance index (see image above).
 
 * On the top of the page, a **gauge chart** represents the user's balance index. This chart updates whenever the BI value changes in the database.
-* The middle chart presents the changes to the balance index the last month.
-* The bottom chart presents the changes to the activity index the last month.
+* The middle chart presents the changes to the balance index over time.
+* The bottom chart presents the changes to the activity index over time.
 
-The second tab presents feedback messages and recommended exercises to the user based on the BI value (can also be personalized). The third tab presents all exercises registered in the system, along with a log out button. The last tab contains a video presenting the system and how it is used.
+The second tab presents feedback messages and recommended exercises to the user based on the BI and AI values (these can also be personalized). The third tab presents all exercises registered in the system, along with a log out button. The last tab contains a video presenting the system and how it is used.
 
 
 ### Expert view
 
 #### Main page
 
-![Expert main view](http://vavit.no/adapt-staging/wiki/expert-main.png)
+![Expert main view](http://vavit.no/adapt-staging/wiki-img/expert-main.png)
 
-When an expert user logges in, the first page presents an overview of all senior users assigned to this expert user, including their age, balance index and activity index. There is also a search field to quickly find a  specific user, and a button to create a new senior user.
+When an expert user logs in, the first page presents an overview of all senior users assigned to this expert user, including their age, balance index and activity index. There is also a search field to quickly find a  specific user, and a button to create a new senior user.
 
 #### User detail page
 
 
-![Expert user detail view](http://vavit.no/adapt-staging/wiki/expert-userdetail.png)
+![Expert user detail view](http://vavit.no/adapt-staging/wiki-img/expert-userdetail.png)
 
 The user detail view presents a table with all the information registered about the senior user, a set of buttons, and charts presenting the balance and activity indexes over time.
 
@@ -62,7 +63,7 @@ The buttons lead to the following pages:
 
 ## Database structure
 
-![ER diagram](http://vavit.no/adapt-staging/wiki/er.png)
+![ER diagram](http://vavit.no/adapt-staging/wiki-img/er.png)
 
 The AIMS database is comprised of several tables, as illustrated in the image above. Some of these are currently not in use, but might be utilized in future versions. Each table is described in detail in the subsections below.
 
