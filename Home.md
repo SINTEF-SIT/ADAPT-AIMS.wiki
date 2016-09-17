@@ -275,11 +275,14 @@ Below is an overview of the API endpoints, followed by a detailed description of
 | POST | feedbackDefault.php |
 | PUT | hasAccessedSystem.php |
 | GET | newestChangeTime.php |
+| POST | sendSMS.php |
 | PUT | seniorUserActiveStatus.php |
 | GET | seniorUserData.php |
 | POST | seniorUserData.php |
 | PUT | seniorUserData.php |
 | GET | seniorUserOverview.php |
+| GET | settings.php |
+| PUT | settings.php |
 
 ### GET
 
@@ -514,10 +517,12 @@ Gets detailed information about a given senior user.
 * dateJoinedAdapt
 * birthDate
 * active
-* showPersonalizedAIFeedback
 * showPersonalizedBIFeedback
+* showPersonalizedAISittingFeedback
+* showPersonalizedAIWalkingFeedback
 * comment
 * hasAccessedSystem
+* AIChartLineValue
 
 
 #### GET - seniorUserOverview.php
@@ -531,6 +536,31 @@ None (userID of expert user is extracted from the token).
 * Users.firstName
 * Users.lastName
 * SeniorUsers.birthDate
+
+
+#### GET - settings.php
+Returns general settings for the system stored in the database.
+
+##### Request parameters
+None.
+
+##### Return data
+* BIThresholdLower
+* BIThresholdUpper
+* maxXAxisIntervalDays
+* BIImgHeader
+* BIChartHeader
+* AIChartHeader
+* BIImgLabelLow
+* BIImgLabelHigh
+* BIChartSpectrumLabelLow
+* BIChartSpectrumLabelMedium
+* BIChartSpectrumLabelHigh
+* BIChartLineText
+* AIChartLineText
+* BIImgHelpTooltipText
+* BIChartHelpTooltipText
+* AIChartHelpTooltipText
 
 
 ### POST
@@ -615,6 +645,19 @@ Array:
 * newRecord
 
 
+#### POST - sendSMS.php
+Sends an SMS message to one or more recipients through KeySMS.
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| msg | POST | Yes |
+| phone[] | POST | Yes |
+
+##### Return data
+* response
+
+
 #### POST - seniorUserData.php
 Stores a new senior user to the database.
 
@@ -640,6 +683,7 @@ Stores a new senior user to the database.
 | comment | POST | No |
 | usesWalkingAid | POST | No |
 | livingIndependently | POST | No |
+| AIChartLineValue | POST | No |
 
 ##### Return data
 * true/false
@@ -734,13 +778,42 @@ Updates the user data for a given senior user in the database.
 | comment | POST | No |
 | usesWalkingAid | POST | No |
 | livingIndependently | POST | No |
+| AIChartLineValue | POST | No |
+
 ##### Return data
 * true/false
 
 
+#### PUT - settings.php
+Updates the general settings and text strings used in the system.
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| BIThresholdLower | POST | Yes |
+| BIThresholdUpper | POST | Yes |
+| maxXAxisIntervalDays | POST | Yes |
+| BIImgHeader | POST | Yes |
+| BIChartHeader | POST | Yes |
+| AIChartHeader | POST | Yes |
+| BIImgLabelLow | POST | Yes |
+| BIImgLabelHigh | POST | Yes |
+| BIChartSpectrumLabelLow | POST | Yes |
+| BIChartSpectrumLabelMedium | POST | Yes |
+| BIChartSpectrumLabelHigh | POST | Yes |
+| BIChartLineText | POST | Yes |
+| AIChartLineText | POST | Yes |
+| BIImgHelpTooltipText | POST | Yes |
+| BIChartHelpTooltipText | POST | Yes |
+| AIChartHelpTooltipText | POST | Yes |
+
+##### Return data
+Same as for GET-request to settings.php
+
+
 ### DELETE
 #### DELETE - feedbackCustom.php
-Deletes a certain custom feedback message.
+Deletes a certain custom feedback message. Currently not used in the system.
 
 ##### Request parameters
 | Name | Parameter type | Required |
