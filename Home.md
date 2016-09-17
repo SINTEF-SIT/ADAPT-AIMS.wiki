@@ -103,8 +103,9 @@ This table lists the expert users of the system. Currently, no information other
 | dateJoinedAdapt | date | Yes | | |
 | birthDate | varbinary(44) | No | | |
 | active | bit(1) | No | | |
-| showPersonalizedAIFeedback | bit(1) | No | | |
 | showPersonalizedBIFeedback | bit(1) | No | | |
+| showPersonalizedAISittingFeedback | bit(1) | No | | |
+| showPersonalizedAIWalkingFeedback | bit(1) | No | | |
 | comment | varbinary(1000) | Yes | | |
 | hasAccessedSystem | bit(1) | No | | |
 | AIChartLineValue | double(4,3) | No | | |
@@ -122,6 +123,28 @@ The _hasAccessedSystem_ field is set to 1 when the senior user accesses the syst
 
 A separate table not linked to any other table in the database. Stores the password for the administrator user. UserID for the admin user is 0.
 
+### _Settings_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| BIThresholdLower | double(4,3) | No | | |
+| BIThresholdUpper | double(4,3) | No | | |
+| maxXAxisIntervalDays | int(11) | No | | |
+| BIImgHeader | varchar(50) | No | | |
+| BIChartHeader  | varchar(50) | No | | |
+| AIChartHeader | varchar(50) | No | | |
+| BIImgLabelLow | varchar(50) | No | | |
+| BIImgLabelHigh | varchar(50) | No | | |
+| BIChartSpectrumLabelLow | varchar(50) | No | | |
+| BIChartSpectrumLabelMedium | varchar(50) | No | | |
+| BIChartSpectrumLabelHigh | varchar(50) | No | | |
+| BIChartLineText | varchar(50) | No | | |
+| AIChartLineText | varchar(50) | No | | |
+| BIImgHelpTooltipText | varchar(1000) | No | | |
+| BIChartHelpTooltipText | varchar(1000) | No | | |
+| AIChartHelpTooltipText | varchar(1000) | No | | |
+
+Another separate table containing settings for BI threshold and general chart settings, as well as text strings displayed in the senior view.
+
 
 ### _ExpertSeniorLink_ table
 | Name | Type | Null | PK | FK |
@@ -136,19 +159,21 @@ This table links expert users to senior users. An expert user does not nessecari
 | --- | --- | --- | --- | --- |
 | balanceIndexID | int(11) | No | * | |
 | userID | int(11) | No | | SeniorUsers.userID |
-| timeCalculated | datetime | No | | |
-| timeDataCollected | date | No | | |
+| timeUpdated | datetime | No | | |
+| dateFrom | date | No | | |
+| dateTo | date | No | | |
 | value | double(4,3) | No | | |
 
-All balance indexes registered are stored here. _timeDataCollected_ means when the data was recorded by the sensor, while the _timeCalculated_ is when the value is stored in the database.
+All registered balance indexes are stored here. The _dateFrom_ and _dateTo_ fields stores the period of time the sensor was collecting data to calculate this index. timeUpdated_ means when the value is stored in the database and available for the senior user to see.
 
 ### _ActivityIndexes_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
 | activityIndexID | int(11) | No | * | |
 | userID | int(11) | No | | SeniorUsers.userID |
-| timeCalculated | datetime | No | | |
-| timeDataCollected | date | No | | |
+| timeUpdated | datetime | No | | |
+| dateFrom | date | No | | |
+| dateTo | date | No | | |
 | value | mediumint(9) | No | | |
 
 Very similar to the _BalanceIndexes_ table, but stores activity indexes.
@@ -158,11 +183,14 @@ Very similar to the _BalanceIndexes_ table, but stores activity indexes.
 | --- | --- | --- | --- | --- |
 | msgID | int(11) | No | * | |
 | feedbackText | varbinary(1000) | No | | |
+| timeCreated | datetime | No | | |
 | category | int(1) | No | | |
+| AIFeedbackType | tinyint(1) | No | | |
 | idx | int(1) | No | | |
-| exerciseID | int(11) | Yes | | Exercises.exerciseID |
+| balanceExerciseID | int(11) | Yes | | Exercises.exerciseID |
+| strengthExerciseID | int(11) | Yes | | Exercises.exerciseID |
 
-Stores default feedback messages that is displayed to senior users based on their current AI and BI value. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1), and the _idx_ field corresponds to the AI/BI value.
+Stores default feedback messages that is displayed to senior users based on their current AI and BI value. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1), the _AIFeedbackType_ field indicates whether the AI feedback is about sitting less (0) or walking more (1), and the _idx_ field corresponds to the AI/BI value.
 
 ### _FeedbackMsgCustom_ table
 | Name | Type | Null | PK | FK |
@@ -172,28 +200,46 @@ Stores default feedback messages that is displayed to senior users based on thei
 | feedbackText | varbinary(1000) | No | | |
 | timeCreated | datetime | No | | |
 | category | int(1) | No | | |
-| exerciseID | int(11) | Yes | | Exercises.exerciseID |
+| AIFeedbackType | tinyint(1) | No | | |
+| balanceExerciseID | int(11) | Yes | | Exercises.exerciseID |
+| strengthExerciseID | int(11) | Yes | | Exercises.exerciseID |
+| internalComment | varbinary(1000) | Yes | | |
 
-Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e. not default messages displayed based on sensor data) created for a certain senior user. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1). 
+Similar to _FeedbackMsgDefault_, but stores personalized feedback messages (i.e. not default messages displayed based on sensor data) created for a certain senior user. The _category_ field says whether the message is connected to the user's physical activity (category=0) or balance (category=1), and the _AIFeedbackType_ field indicates whether the AI feedback is about sitting less (0) or walking more (1).
+
+### _FeedbackMsgCustomLog_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| msgID | int(11) | No | * | FeedbackMsgCustom.msgID |
+| timeStart | datetime | No | * | |
+| timeEnd | datetime | Yes | * | |
+
+This table is written every time custom feedback is turned on, or a new custom feedback message is stored while this type of custom feedback is turned on for the selected senior user. The purpose of this is to be able to generate a log of when default messages and custom messages has been displayed to the senior user.
+
+### _ExerciseGroups_ table
+| Name | Type | Null | PK | FK |
+| --- | --- | --- | --- | --- |
+| exerciseGroupID | int(11) | No | * | |
+| exerciseGroupName | varchar(500) | No | | |
+| exerciseType | tinyint(1) | No | | |
+
+Stores a group of similar exercises. Each exercise group contains three exercise variations stored in the _Exercises_ table, divided based on the BI value.
 
 ### _Exercises_ table
 | Name | Type | Null | PK | FK |
 | --- | --- | --- | --- | --- |
 | exerciseID | int(11) | No | * | |
-| isBalanceExercise | int(1) | No | | |
+| indexSection | tinyint(1) | No | | |
 | title | varchar(50) | No | | |
 | imgFilename | varchar(50) | Yes | | |
 | textPreList | varchar(500) | Yes | | |
 | textList | varchar(1000) | Yes | | |
 | textPostList | varchar(200) | Yes | | |
 | textPostListBold | varchar(200) | Yes | | |
+| exerciseGroupID | int(11) | No | | ExerciseGroups.exerciseGroupID |
 
-Stores data about physical exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default feedback messages. The isBalanceExercise_ field is set to 1 when the aim of the exercise is to improve balance, and 0 when it aims to stimulate physical activity. Activity exercises can be linked to activity feedback, and a balance exercise can be linked to balance feedback.
+Stores data about exercises that can be suggested and presented to a senior user. These exercises can be linked to both personalized and default BI feedback messages.
 
-### Tables currently not in use:
-* _FriendLink_: Links two senior users to store a friendship. Registering friends has been discussed as a possible future social feature of the system.
-* _Sensors_: Stores information about the sensor unit(s) used by a certain senior user. Needs to be used if data is to be collected over the internet from the sensor units in the future.
-* _Measurements_: Stores the raw sensor data collected from the sensor. Needs to be used if data is to be collected over the internet from the sensor units in the future.
 
 ## REST API
 Database communication is done through a REST API written in PHP.
