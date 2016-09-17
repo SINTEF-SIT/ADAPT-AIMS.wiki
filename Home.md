@@ -256,18 +256,23 @@ Below is an overview of the API endpoints, followed by a detailed description of
 | GET | activityIdx.php |
 | POST | activityIdx.php |
 | PUT | activityIdx.php |
+| GET | allExpertData.php |
+| GET | allSeniorData.php |
 | GET | balanceIdx.php |
 | POST | balanceIdx.php |
 | PUT | balanceIdx.php |
+| GET | checkUsernameAvailability.php |
+| GET | exerciseGroups.php |
 | GET | exercises.php |
-| GET | expertUserOverview.php |
+| GET | expertUsers.php |
+| POST | expertUsers.php |
 | GET | feedback.php |
 | GET | feedbackCustom.php |
 | POST | feedbackCustom.php |
 | PUT | feedbackCustom.php |
 | DELETE | feedbackCustom.php |
 | GET | feedbackDefault.php |
-| PUT | feedbackDefault.php |
+| POST | feedbackDefault.php |
 | PUT | hasAccessedSystem.php |
 | GET | newestChangeTime.php |
 | PUT | seniorUserActiveStatus.php |
@@ -293,6 +298,40 @@ Array:
 * timeDataCollected
 * timeCalculated
 
+#### GET - allExpertData.php
+Gets all relevant information about a given expert user.
+
+##### Request parameters
+None.
+
+##### Return data
+Array of arrays:
+* seniorUsers
+* feedbackDefault
+* feedbackDefaultAll
+* exerciseGroups
+* settings
+* feedbackCustomLog
+
+#### GET - allSeniorData.php
+Gets all relevant information about a given senior user.
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| seniorUserID | GET | Yes |
+
+##### Return data
+Array:
+* seniorUserDetails
+* settings
+* newestChangeTime
+* activityIndexes
+* balanceIndexes
+* feedback
+* exerciseGroups
+* newestAI
+
 
 #### GET - balanceIdx.php
 Gets all registered balance index values for a given senior user. If the _getNewest_ parameter is set, only the most recent value is returned.
@@ -308,6 +347,32 @@ Array:
 * value
 * timeDataCollected
 * timeCalculated
+
+
+#### GET - checkUsernameAvailability.php.php
+Checks the database whether the submitted username is already taken.
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| username | GET | Yes |
+
+##### Return data
+* userID (-1 means username is available)
+
+
+#### GET - exerciseGroups.php
+Fetches all exerciseGroups and exercises belonging to each group.
+
+##### Request parameters
+None.
+
+##### Return data
+Array:
+* exerciseGroupID
+* exerciseGroupName
+* exerciseType
+* exercises
 
 
 #### GET - exercises.php
@@ -326,8 +391,8 @@ None.
 * textPostListBold
 
 
-#### GET - expertUserOverview.php
-Returns all expert users when requested by the admin user.
+#### GET - expertUsers.php
+Returns all expert users and the ID's of their connected senior users
 
 ##### Request parameters
 None.
@@ -337,10 +402,11 @@ None.
 * username
 * firstName
 * lastName
-* Array: seniorUserID
+* Array: seniorUsers
+
 
 #### GET - feedback.php
-Gets the current AI or BI feedback message for a given senior user. Depending on the _showPersonalizedAIFeedback_/_showPersonalizedBIFeedback_ in the _SeniorUsers_ table, the message is either default or personalized.
+Returns the current AI and BI personalized feedback and, if current BI and AI values are set as parameters, current default feedback is also returned.
 
 ##### Request parameters
 | Name | Parameter type | Required |
@@ -350,18 +416,15 @@ Gets the current AI or BI feedback message for a given senior user. Depending on
 | idx | GET | Yes |
 
 ##### Return data
+Array:
+* custom
+* msgID
 * feedbackText
-* timeCreated _(if custom msg)_
-* msgID _(if default msg)_
-* idx _(if default msg)_
+* timeCreated
 * category
-* exerciseID
-* title
-* imgFilename
-* textPreList
-* textList
-* textPostList
-* textPostListBold
+* AIFeedbackType
+* balanceExerciseID
+* strengthExerciseID
 
 
 #### GET - feedbackCustom.php
@@ -374,23 +437,27 @@ Gets all personalized feedback messages and linked exercises (if any) for a give
 
 ##### Return data
 Array:
+* msgID
+* userID
 * feedbackText
 * timeCreated
 * category
-* exerciseID
-* title
-* imgFilename
-* textPreList
-* textList
-* textPostList
-* textPostListBold
+* AIFeedbackType
+* balanceExerciseID
+* strengthExerciseID
+* internalComment
 
 
 #### GET - feedbackDefault.php
-Gets all default feedback messages and linked exercises (if any).
+Gets all default feedback messages and linked exercises (if any), or a specific default messages if parameters are sent.
 
 ##### Request parameters
-None.
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| getAll (if not set, all the others except _AIFeedbackType_ are required) | GET | No |
+| category | GET | No |
+| idx | GET | No |
+| AIFeedbackType | GET | No |
 
 ##### Return data
 Array:
@@ -496,8 +563,23 @@ Stores a new balance index value for a given senior user to the database.
 * true/false
 
 
+#### POST - expertUsers.php
+Stores a new expert user to the database
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| username | POST | Yes |
+| password | POST | Yes |
+| firstName | POST | Yes |
+| lastName | POST | Yes |
+
+##### Return data
+* userID
+
+
 #### POST - feedbackCustom.php
-Stores a new custom feedback message, and (optionally) a link to an exercise, for a given senior user.
+Stores a new custom feedback message for a given senior user.
 
 ##### Request parameters
 | Name | Parameter type | Required |
@@ -505,9 +587,32 @@ Stores a new custom feedback message, and (optionally) a link to an exercise, fo
 | userID | POST | Yes |
 | feedbackText | POST | Yes |
 | category | POST | Yes |
+| customFeedbackOn | POST | Yes |
+| AIFeedbackType | POST | No |
+| comment | POST | No |
 
 ##### Return data
 * true/false
+
+
+#### POST - feedbackDefault.php
+Writes one or more new default feedback messages. Designed to receive all the default feedback messages in one request.
+
+##### Request parameters
+| Name | Parameter type | Required |
+| --- | --- | --- |
+| msg-x[1] | POST | Yes |
+| balanceExercise-x[1] | POST | Yes[2] |
+| strengthExercise-x[1] | POST | Yes[2] |
+
+[1]: x = feedback message id
+[2] Use number smaller than 0 to set no exercise
+
+
+##### Return data
+Array:
+* oldRecord
+* newRecord
 
 
 #### POST - seniorUserData.php
@@ -568,8 +673,9 @@ Overwrites a certain BI value.
 ##### Return data
 * true/false
 
+
 #### PUT - feedbackCustom.php
-Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields in _SeniorUsers_ for a given senior user.
+Updates the _showPersonalizedBIFeedback_, _showPersonalizedAISittingFeedback_, or _showPersonalizedAIWalkingFeedback_ fields in the _SeniorUsers_ table for a given senior user.
 
 ##### Request parameters
 | Name | Parameter type | Required |
@@ -577,22 +683,7 @@ Updates the _showPersonalizedAIFeedback_ or _showPersonalizedBIFeedback_ fields 
 | seniorUserID | GET | Yes |
 | category | GET | Yes |
 | value | GET | Yes |
-
-##### Return data
-* true/false
-
-#### PUT - feedbackDefault.php
-Updates the default feedback messages. Designed to receive all the default feedback messages in one request.
-
-##### Request parameters
-| Name | Parameter type | Required |
-| --- | --- | --- |
-| msg-x[1] | POST | Yes |
-| exercise-x[1] | POST | Yes[2] |
-
-[1]: x = feedback message id
-[2] Use number smaller than 0 to set no exercise
-
+| AIFeedbackType | GET | No |
 
 ##### Return data
 * true/false
