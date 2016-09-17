@@ -61,6 +61,22 @@ The buttons lead to the following pages:
 * **Edit user data**: A form with fields for each of the editable attributes for the senior user.
 * **Delete user**: Opens a dialog, asking the user to confirm the action. A senior user and the associated data is not deleted from the database, but is marked as inactive, and will not be displayed to any expert user until it is reactivated by an administrator.
 
+## Exercises
+
+At the time of writing (2016.07.17), the ability to edit and add new exercises through the expert view of the system has not been implemented. In order to edit or add new exercises, one must access the database used by the system.
+
+Exercises are organized in exercise groups. Each exercise group has three exercises. These three exercisee are variations of the same exercise, adapted to either low, medium or high BI level. An exercise group and its 'child' exercises can either be balance exercises or strength exercises.
+
+The database tables relating to exercises are _ExerciseGroups_ and _Exercises_. The field _exerciseType_ in _ExerciseGroups_ table specifies if the group holds balance exercises (0) or strength exercises (1).
+
+In the _Exercises_ table, the field _exerciseGroupID_ needs to be set equal to the field with the same name of the parent group in the _exerciseGroups_ table.
+
+_indexSection_ specifies whether the exercise is tailored to users with low (-1), medium (0) or high (1) BI.
+
+_textList_ contains text displayed in a bulleted list. A semicolon (;) indicates a new bullet point. _textPreList_ and _textPostList_ is text displayed before and after the bulleted list, respectively. _textPostListBold_ is displayed after _textPostList_, and is styled in bold. Note that any of these fields can be left blank by setting their value to NULL.
+
+The field _imgFilename_ is a reference to the filename of the image that is to be displayed along with the exercise description. Exercise images are stored on the web server in the directory _senior/img/exercises/_.
+
 ## Database structure
 
 ![ER diagram](http://vavit.no/adapt-staging/wiki-img/er.png)
