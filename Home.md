@@ -23,7 +23,7 @@ The balance index (BI) shows the current balance of the user. This indicator is 
 The activity index (AI) indicates how physically active the user has been (e.g. how many steps the user has taken). This can be used to motivate the user to be more physically active. This index is fairly easy to understand, and the user can see immediate results from after being physically active. However, there is not always a correlation between the amount of physical activity and the user's balance (i.e. risk of falling), so it is important not to focus solely on this index.
 
 ## User interfaces
-The system presents two different user interfaces, based on whether the user is an expert user or a senior user. Both views are built as a webapp using jQuery Mobile, and will thus work on both mobile devices and computers.
+The system presents three different user interfaces, based on whether the user is an administrator, an expert user, or a senior user. All three views are built as a webapp using jQuery Mobile, and will thus work on both mobile devices and computers.
 
 ### Senior view
 
@@ -55,11 +55,15 @@ The user detail view presents a table with all the information registered about 
 
 The buttons lead to the following pages:
 
-* **Register new balance index**: A file upload form for uploading a CSV file with balance indexes. Can also hit a button to be taken to another form for entering each value manually.
-* **Register new activity index**: Same as the page described above, but for activity indexes.
-* **Create/edit feedback**: A page that presents the current and past feedback messages (if any) for the two categories _activity_ and _balance_ feedback, and a text field for each of the categories to entering a new feedback message.
-* **Edit user data**: A form with fields for each of the editable attributes for the senior user.
-* **Delete user**: Opens a dialog, asking the user to confirm the action. A senior user and the associated data is not deleted from the database, but is marked as inactive, and will not be displayed to any expert user until it is reactivated by an administrator.
+* **Register AI/BI**: Contains forms for submitting a new AI and/or BI value. The _from_ and _to_ date pickers are used to select the time period the data for this index was collected over.
+* **Write personalized feedback**: A page split into three feedback categories: BI, AI (sitting less), and AI (walking more). For each category there is a table listing all personalized messages created for this category, a form for creating a new message, and a flip switch for turning this kind of personalized feedback on or off. When turned on, the senior user will be shown this message instead of the default one.
+* **Feedback log**: A log of all feedback messages (default and personalized) for all three categories (as mentioned above) that has been displayed to the senior user.
+* **Send SMS**: A form for sending an SMS message to the senior user.
+* **Edit user data**: A form with fields for each of the editable attributes of the senior user.
+* **Delete user**: Opens a dialog, asking the user to confirm the action. A senior user and the associated data is not deleted from the database, but is marked as inactive, and will not be displayed to any expert user. Can be restored by accessing the database directly.
+
+### Admin view
+In the administrator view, there is a form for creating new expert users, and when selecting an expert user, one can select the senior user that this expert has access to.
 
 ## Exercises
 
